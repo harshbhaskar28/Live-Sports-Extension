@@ -110,7 +110,6 @@ async function loadScores() {
     displayScores('mlb', mlbData);
     displayScores('soccer', soccerData);
     
-    updateLastUpdatedTime();
     showLoading(false);
     
     // Check if there are any games at all
@@ -119,6 +118,17 @@ async function loadScores() {
                       (nhlData?.events?.length || 0) +
                       (mlbData?.events?.length || 0) +
                       (soccerData?.events?.length || 0);
+    
+    // fetchScores returns null for leagues that failed to load
+    const anyFailed = [nbaData, nflData, nhlData, mlbData, soccerData].some(data => data === null);
+    
+    if (anyFailed && totalGames === 0) {
+      document.getElementById('no-games').style.display = 'none';
+      showError('Failed to load scores. Please try again.');
+      return;
+    }
+    
+    updateLastUpdatedTime();
     
     if (totalGames === 0) {
       document.getElementById('no-games').style.display = 'block';
