@@ -5,7 +5,7 @@ repo_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 dist_dir="$repo_dir/dist"
 archive_name="live-sports-scores-extension.zip"
 source_dir="$repo_dir/sports-scores-extension"
-files=(manifest.json popup.html popup.js standings-data.js standings-ui.js styles.css icon16.png icon48.png icon128.png)
+files=(manifest.json popup.html popup.js standings-data.js standings-ui.js styles.css icon16.png icon32.png icon48.png icon128.png)
 icon=''
 
 if (( $# )); then
@@ -34,7 +34,7 @@ cp -- "${files[@]}" "$staging_dir/"
 
 if [[ -n "$icon" ]]; then
   cp -- "$icon" "$staging_dir/icon128.png"
-  for size in 16 48; do
+  for size in 16 32 48; do
     convert "$icon" -filter Lanczos -resize "${size}x${size}" "PNG32:$staging_dir/icon$size.png"
   done
 fi
