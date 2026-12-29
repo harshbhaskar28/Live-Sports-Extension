@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const { fetchLeagueStandings, clearCache, normalizeStandings } = require('./standings-data');
+const { formatPercentage } = require('./standings-ui');
 
 function team(abbr, wins, losses, extras = {}) {
   return {
@@ -129,7 +130,7 @@ test('MLB: the divisions’ standings season takes precedence over upcoming seas
   assert.equal(normalizeStandings('mlb', response).seasonLabel, '2026 Regular Season');
 });
 
-test('Premier League: one table, uses ESPN rank, points gap and requested qualification zones', () => {
+test('Premier League: one table with no games back, uses ESPN rank and requested qualification zones', () => {
   const teams = Array.from({ length: 20 }, (_, index) =>
     team(`EPL${index + 1}`, 10, 5, {
       gamesPlayed: 19, ties: 4, pointDifferential: 10 - index, points: 45 - index, rank: index + 1
@@ -139,14 +140,31 @@ test('Premier League: one table, uses ESPN rank, points gap and requested qualif
   assert.equal(data.conferences.length, 1);
   const [conf] = data.conferences;
   assert.equal(conf.name, 'Premier League');
-  assert.deepEqual(conf.columns.map(({ label }) => label), ['MP', 'W', 'D', 'L', 'GD', 'PTS', 'GB']);
+  assert.deepEqual(conf.columns.map(({ label }) => label), ['MP', 'W', 'D', 'L', 'GD', 'PTS']);
   assert.deepEqual(conf.cutlines.map(({ afterRank }) => afterRank), [4, 5, 17]);
   assert.deepEqual(conf.teams[0].stats, { mp: 19, w: 10, d: 4, l: 5, gd: 10, pts: 45 });
   assert.equal(conf.teams[3].statusBadge, 'UCL');
   assert.equal(conf.teams[4].statusBadge, 'Europa');
   assert.equal(conf.teams[16].statusBadge, null);
   assert.equal(conf.teams[17].statusBadge, 'Relegation');
-  assert.equal(conf.teams[19].gb, 19);
+  assert.ok(conf.teams.every(team => !Object.hasOwn(team, 'gb')));
+});
+
+test('standings display rounds numeric and string win percentages to three decimals', () => {
+  assert.equal(formatPercentage(0.619047619), '.619');
+  assert.equal(formatPercentage('0.5294117647'), '.529');
+  assert.equal(formatPercentage('.6196'), '.620');
+  assert.equal(formatPercentage(1), '1.000');
+  assert.equal(formatPercentage(0.5), '.500');
+  assert.equal(formatPercentage(0), '.000');
+  assert.equal(formatPercentage(0.9999), '1.000');
+});
+
+test('missing or non-numeric win percentages are not displayed as zero', () => {
+  assert.equal(formatPercentage(null), '—');
+  assert.equal(formatPercentage(undefined), '—');
+  assert.equal(formatPercentage(''), '');
+  assert.equal(formatPercentage('-'), '-');
 });
 
 test('empty standings and incomplete records do not invent teams or numeric stats', () => {

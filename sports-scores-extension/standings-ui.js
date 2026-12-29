@@ -45,6 +45,13 @@
     return String(value).toLowerCase().replace(/[^a-z0-9]/g, '');
   }
 
+  function formatPercentage(value) {
+    if (value == null) return '—';
+    if (typeof value !== 'number' && (typeof value !== 'string' || !value.trim())) return value;
+    const number = Number(value);
+    return Number.isFinite(number) ? number.toFixed(3).replace(/^0\./, '.') : value;
+  }
+
   function statValue(team, { key, label }) {
     const keys = [key, label].map(normalize);
     const statKey = Object.keys(team.stats || {}).find(name => keys.includes(normalize(name)));
@@ -53,7 +60,8 @@
     if (keys.some(value => value === 'gb' || ['gamesback', 'gamesbehind'].includes(value))) {
       return team.gb ?? team.stats?.[statKey ?? alternative] ?? '—';
     }
-    return team.stats?.[statKey ?? alternative] ?? '—';
+    const value = team.stats?.[statKey ?? alternative];
+    return keys.includes('pct') ? formatPercentage(value) : value ?? '—';
   }
 
   function teamLabel(team) {
@@ -91,8 +99,8 @@
     const table = element('table', 'standings-table');
     table.setAttribute('aria-label', conference.name);
     const headings = table.createTHead().insertRow();
-    for (const label of ['#', 'Team', ...columns.map(column => column.label ?? column.key)]) {
-      const heading = element('th', '', label);
+    for (const { key, label = key } of [{ label: '#' }, { label: 'Team' }, ...columns]) {
+      const heading = element('th', normalize(key ?? label) === 'pct' ? 'standings-pct' : '', label);
       heading.scope = 'col';
       headings.append(heading);
     }
@@ -336,7 +344,7 @@
     },
     soccer: {
       name: 'Premier League', season: '2024–25 season', sport: 'soccer',
-      columns: ['P', 'W', 'D', 'L', 'GD', 'PTS'],
+      columns: ['MP', 'W', 'D', 'L', 'GD', 'PTS'],
       cutlines: [[5, 'Champions League Places', 'champions-league'], [6, 'Europa League Place', 'europa-league'], [17, 'Relegation Zone Below', 'relegation']],
       groups: [['Premier League', [
         ['Liverpool', 'LIV', '364', 38, 25, 9, 4, '+45', 84],
@@ -394,7 +402,8 @@
               : leagueKey === 'soccer' ? (rank <= 5 ? 'UCL' : rank === 6 ? 'UEL' : rank >= 18 ? 'REL' : null)
               : null;
             return {
-              rank, name, abbr, stats, statusBadge, gb: stats.GB ?? null,
+              rank, name, abbr, stats, statusBadge,
+              ...('GB' in stats ? { gb: stats.GB } : {}),
               logo: `https://a.espncdn.com/i/teamlogos/${sample.sport}/500/${logoId}.png`,
               note: leagueKey === 'mlb' && wild ? 'GB is measured from the last Wild Card spot.' : null
             };
@@ -414,5 +423,6 @@
     };
   }
 
-  window.StandingsUI = { init };
+  if (typeof window !== 'undefined') window.StandingsUI = { init };
+  if (typeof module !== 'undefined' && module.exports) module.exports = { formatPercentage };
 })();
