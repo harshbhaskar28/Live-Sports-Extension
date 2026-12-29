@@ -184,7 +184,7 @@ h1 {
 }
 
 .standings-table thead th:nth-child(2) {
-  width: 41%;
+  width: 46%;
   text-align: left;
 }
 
@@ -195,7 +195,7 @@ h1 {
 .standings-team {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   text-align: left;
 }
 
@@ -211,12 +211,12 @@ h1 {
 }
 
 .standings-team-name {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  min-width: 0;
+  white-space: nowrap;
   overflow: hidden;
+  text-overflow: ellipsis;
   font-size: 11px;
-  line-height: 1.05;
+  line-height: 14px;
   font-weight: 650;
 }
 
