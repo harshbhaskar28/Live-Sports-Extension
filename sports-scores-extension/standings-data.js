@@ -9,7 +9,7 @@
     nfl: { name: 'NFL', path: 'football/nfl', columns: ['W', 'L', 'T', 'PCT', 'GB'], divisionSpots: 1 },
     nhl: { name: 'NHL', path: 'hockey/nhl', columns: ['W', 'L', 'OTL', 'PTS', 'GB'], divisionSpots: 3 },
     mlb: { name: 'MLB', path: 'baseball/mlb', columns: ['W', 'L', 'PCT', 'GB'], divisionSpots: 1 },
-    soccer: { name: 'Premier League', path: 'soccer/eng.1', columns: ['MP', 'W', 'D', 'L', 'GD', 'PTS', 'GB'] }
+    soccer: { name: 'Premier League', path: 'soccer/eng.1', columns: ['MP', 'W', 'D', 'L', 'GD', 'PTS'] }
   };
 
   function getLeague(key) {
@@ -71,7 +71,7 @@
     if (!reference) return null;
     const a = reference.stats;
     const b = team.stats;
-    if (leagueKey === 'nhl' || leagueKey === 'soccer') {
+    if (leagueKey === 'nhl') {
       return a.pts == null || b.pts == null ? null : Math.max(0, a.pts - b.pts);
     }
     if ([a.w, a.l, b.w, b.l].some(value => value == null)) return null;
@@ -80,6 +80,7 @@
 
   function table(group, league, teams, cutlines, badge, leagueKey, reference, note = () => null) {
     const columns = league.columns.map(label => ({ key: label.toLowerCase(), label }));
+    const hasGamesBack = league.columns.includes('GB');
     return {
       id: String(group.id || leagueKey),
       name: group.name || league.name,
@@ -91,7 +92,7 @@
         abbr: team.abbr,
         logo: team.logo,
         stats: Object.fromEntries(columns.filter(({ key }) => key !== 'gb').map(({ key }) => [key, team.stats[key]])),
-        gb: gap(reference, team, leagueKey),
+        ...(hasGamesBack ? { gb: gap(reference, team, leagueKey) } : {}),
         statusBadge: badge(team, index + 1),
         note: note(team)
       }))
@@ -112,7 +113,7 @@
         byPoints(a, b) || b.stats.gd - a.stats.gd);
       const badges = (_, rank) => rank <= 4 ? 'UCL' : rank === 5 ? 'Europa' : rank > 17 ? 'Relegation' : null;
       const cutlines = [cutline(4, 'Champions League'), cutline(5, 'Europa League'), cutline(17, 'Relegation')];
-      return { conference: table(group, league, teams, cutlines, badges, leagueKey, teams[0]) };
+      return { conference: table(group, league, teams, cutlines, badges, leagueKey) };
     }
 
     if (leagueKey === 'nba') {
