@@ -23,6 +23,7 @@ header {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 8px;
   border-bottom: 2px solid #667eea;
   position: sticky;
   top: 0;
@@ -33,6 +34,228 @@ h1 {
   font-size: 16px;
   color: #333;
   font-weight: 700;
+}
+
+.popup-switcher, .standings-modes {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 9px;
+  background: #eeedf8;
+}
+
+.popup-switcher button, #standings-view button {
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #514769;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 6px 9px;
+}
+
+.popup-switcher button:hover, #standings-view button:hover {
+  background: #deddf4;
+}
+
+.popup-switcher button[aria-pressed="true"], #standings-view button[aria-pressed="true"] {
+  color: #fff;
+  background: #5543a1;
+}
+
+.popup-switcher button:focus-visible, #standings-view button:focus-visible {
+  outline: 2px solid #5543a1;
+  outline-offset: 2px;
+}
+
+#standings-view {
+  padding: 10px 12px 12px;
+}
+
+.standings-leagues {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 8px;
+  border-radius: 10px;
+  background: #f3f1fb;
+}
+
+.standings-card {
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px rgba(43, 27, 90, 0.22);
+  padding-bottom: 4px;
+}
+
+.standings-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+}
+
+.standings-meta h2 {
+  color: #252137;
+  font-size: 17px;
+  line-height: 1.2;
+}
+
+.standings-meta p {
+  color: #665f76;
+  font-size: 11px;
+  margin-top: 3px;
+}
+
+.standings-meta p:empty {
+  display: none;
+}
+
+.standings-preview, .standings-badge {
+  border-radius: 4px;
+  background: #eee9fe;
+  color: #513984;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 5px;
+}
+
+.standings-modes, .standings-conferences {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0 12px 7px;
+}
+
+.standings-modes[hidden], .standings-conferences[hidden] {
+  display: none;
+}
+
+.standings-modes button {
+  flex: 1;
+}
+
+.standings-conferences {
+  gap: 5px;
+}
+
+#standings-view .standings-conferences button {
+  background: #f2effa;
+  border-radius: 20px;
+}
+
+#standings-view .standings-conferences button:hover {
+  background: #deddf4;
+}
+
+#standings-view .standings-conferences button[aria-pressed="true"] {
+  background: #5543a1;
+}
+
+.standings-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  color: #2e2940;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.standings-table th, .standings-table td {
+  height: 29px;
+  padding: 2px;
+  border-bottom: 1px solid #f0edf5;
+  text-align: center;
+}
+
+.standings-table thead th {
+  height: 26px;
+  background: #f5f3fb;
+  color: #514769;
+  font-size: 10px;
+  overflow-wrap: anywhere;
+}
+
+.standings-table :is(th, td):first-child {
+  width: 28px;
+}
+
+.standings-table thead th:nth-child(2) {
+  width: 41%;
+  text-align: left;
+}
+
+.standings-table tbody td:first-child {
+  color: #676078;
+}
+
+.standings-team {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  text-align: left;
+}
+
+.standings-team .team-logo, .standings-team .team-color {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+
+.standings-team .team-color {
+  background: #5543a1;
+  font-size: 8px;
+}
+
+.standings-team-name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: 11px;
+  line-height: 1.05;
+  font-weight: 650;
+}
+
+.standings-badge {
+  flex: none;
+  font-size: 8px;
+  padding: 2px 3px;
+}
+
+.standings-table .standings-cutline td {
+  height: auto;
+  padding: 2px 10px;
+  border-top: 1px dashed #a497cf;
+  background: #f4f0ff;
+  color: #584388;
+  font-size: 10px;
+  font-weight: 700;
+  text-align: left;
+}
+
+.standings-table .standings-cutline[data-type="relegation"] td {
+  border-top-color: #c97d8a;
+  background: #fff0f3;
+  color: #9f354c;
+}
+
+.standings-message {
+  padding: 20px 12px;
+  text-align: center;
+  color: #514769;
+  font-size: 13px;
+}
+
+.standings-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
 .refresh-btn {

@@ -9,10 +9,15 @@
 <body>
   <div class="container">
     <header>
-      <h1>🏀🏈🏒⚾⚽ Live Sports</h1>
-      <button id="refresh-btn" class="refresh-btn">↻</button>
+      <h1>Live Sports</h1>
+      <div class="popup-switcher" role="group" aria-label="Popup view">
+        <button type="button" id="show-scores" aria-controls="scores-view" aria-pressed="true">Scores</button>
+        <button type="button" id="show-standings" aria-controls="standings-view" aria-pressed="false">Standings</button>
+      </div>
+      <button id="refresh-btn" class="refresh-btn" type="button" aria-label="Refresh scores" title="Refresh scores">↻</button>
     </header>
-    
+
+    <section id="scores-view" aria-label="Scores">
     <!-- Date Navigation -->
     <div class="date-nav">
       <button id="prev-day" class="nav-btn">← Prev</button>
@@ -59,6 +64,8 @@
     <div id="no-games" class="no-games" style="display: none;">
       <p>No games scheduled for this date</p>
     </div>
+    </section>
+    <section id="standings-view" aria-label="Standings" hidden></section>
   </div>
   
   <!-- Box Score Modal -->
@@ -74,6 +81,8 @@
     </div>
   </div>
   
+  <script src="standings-data.js"></script>
+  <script src="standings-ui.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

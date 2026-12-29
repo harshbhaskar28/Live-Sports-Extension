@@ -14,10 +14,32 @@ let autoRefreshInterval;
 document.addEventListener('DOMContentLoaded', () => {
   updateDateDisplay();
   loadScores();
-  
-  // Add refresh button listener
-  document.getElementById('refresh-btn').addEventListener('click', () => {
-    loadScores();
+  const scoresView = document.getElementById('scores-view');
+  const standingsView = document.getElementById('standings-view');
+  const showScores = document.getElementById('show-scores');
+  const showStandings = document.getElementById('show-standings');
+  const refresh = document.getElementById('refresh-btn');
+  const standings = window.StandingsUI.init(standingsView);
+  const switchView = (isStandings) => {
+    if (standingsView.hidden === !isStandings) return;
+    scoresView.hidden = isStandings;
+    standingsView.hidden = !isStandings;
+    showScores.setAttribute('aria-pressed', !isStandings);
+    showStandings.setAttribute('aria-pressed', isStandings);
+    const refreshLabel = isStandings ? 'Refresh standings' : 'Refresh scores';
+    refresh.setAttribute('aria-label', refreshLabel);
+    refresh.title = refreshLabel;
+    scoresView.parentElement.scrollTop = 0;
+    if (isStandings) standings.show();
+  };
+  showScores.addEventListener('click', () => switchView(false));
+  showStandings.addEventListener('click', () => switchView(true));
+  refresh.addEventListener('click', () => {
+    if (standingsView.hidden) {
+      loadScores();
+    } else {
+      standings.refresh();
+    }
   });
   
   // Date navigation
@@ -58,7 +80,7 @@ document.addEventListener('DOMContentLoaded', () => {
 function startAutoRefresh() {
   clearInterval(autoRefreshInterval);
   autoRefreshInterval = setInterval(() => {
-    if (isToday(currentDate)) {
+    if (!document.getElementById('scores-view').hidden && isToday(currentDate)) {
       loadScores();
     }
   }, 60000);
