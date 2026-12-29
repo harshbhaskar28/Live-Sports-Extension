@@ -171,10 +171,13 @@
     }
     const tables = groups.map(group => normalizeConference(leagueKey, league, group));
     const races = tables.map(({ race }) => race).filter(Boolean);
+    const tableSeason = groups.flatMap(group => [group, ...(group.children || [])])
+      .map(({ standings }) => standings?.seasonDisplayName || String(standings?.season ?? ''))
+      .find(Boolean);
     return {
       leagueKey,
       leagueName: league.name,
-      seasonLabel: payload.season?.displayName || String(payload.season?.year ?? ''),
+      seasonLabel: tableSeason || payload.season?.displayName || String(payload.season?.year ?? ''),
       updatedAt,
       conferences: tables.map(({ conference }) => conference),
       wildCard: leagueKey === 'soccer' ? null : {

@@ -118,6 +118,17 @@ test('MLB: AL/NL rank by record and division winners do not count toward three w
   assert.equal(race.teams[3].gb, 2);
 });
 
+test('MLB: the divisions’ standings season takes precedence over upcoming season metadata', () => {
+  const al = conference('7', 'American League', [[team('D1', 101, 61)]]);
+  const standings = al.children[0].standings;
+  const response = { season: { year: 2027, displayName: '2027' }, children: [al] };
+  assert.equal(normalizeStandings('mlb', response).seasonLabel, '2027');
+  standings.season = 2026;
+  assert.equal(normalizeStandings('mlb', response).seasonLabel, '2026');
+  standings.seasonDisplayName = '2026 Regular Season';
+  assert.equal(normalizeStandings('mlb', response).seasonLabel, '2026 Regular Season');
+});
+
 test('Premier League: one table, uses ESPN rank, points gap and requested qualification zones', () => {
   const teams = Array.from({ length: 20 }, (_, index) =>
     team(`EPL${index + 1}`, 10, 5, {
